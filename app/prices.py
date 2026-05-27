@@ -1,4 +1,7 @@
 from typing import Literal
+import os
+import requests
+from dotenv import load_dotenv
 
 
 MetalType = Literal["gold", "silver"]
@@ -7,15 +10,48 @@ CurrencyCode = Literal["USD", "TTD", "CAD"]
 
 DEFAULT_CURRENCY = "USD"
 
-
-# **These prices should eventually come from your metals API or Supabase cached price table.**
-# **For now, these are placeholder values for testing only.**
 CACHED_METAL_PRICES_USD = {
-    "gold": 3350.00,
-    "silver": 32.00
+    "gold": 0.0,
+    "silver": 0.0
 }
 
+load_dotenv()
 
+METAL_API_URL = os.getenv(
+    "METAL_API_URL",
+    "https://api.metalpriceapi.com/v1/latest"
+)
+
+METAL_API_KEY = os.getenv(
+    "METAL_API_KEY",
+    "ad5c3305da82158d5d700e515e39244f"
+)
+
+
+def refresh_metal_prices():
+
+    global CACHED_METAL_PRICES_USD
+
+    response = requests.get(
+        METAL_API_URL,
+        params={
+            "api_key": METAL_API_KEY,
+            "base": "USD",
+            "currencies": "XAU,XAG"
+        }
+    )
+
+    data = response.json()
+
+    if not data.get("success"):
+        raise ValueError("Metal price API request failed.")
+
+    rates = data["rates"]
+
+    CACHED_METAL_PRICES_USD = {
+        "gold": 1 / rates["XAU"],
+        "silver": 1 / rates["XAG"]
+    }
 # **These exchange rates should eventually come from an exchange-rate API or Supabase cached table.**
 # **For now, these are placeholder values for testing only.**
 CACHED_EXCHANGE_RATES = {
@@ -26,6 +62,7 @@ CACHED_EXCHANGE_RATES = {
 
 
 def get_spot_price_per_ounce_usd(metal_type: MetalType) -> float:
+
     normalized_metal = metal_type.lower().strip()
 
     if normalized_metal not in CACHED_METAL_PRICES_USD:
