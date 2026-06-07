@@ -15,10 +15,8 @@ APP_VERSION = "1.0.0"
 # Metals API Configuration
 # =========================
 
-# **Replace with your actual metals pricing API URL**
 METALS_API_URL = os.getenv("https://api.metalpriceapi.com/v1/latest")
 
-# **Replace with your actual metals pricing API key**
 METALS_API_KEY = os.getenv("ad5c3305da82158d5d700e515e39244f")
 
 
@@ -48,7 +46,7 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 # Default Business Rules
 # =========================
 
-DEFAULT_PAYOUT_RATE = 0.90
+DEFAULT_PAYOUT_RATE = 0.93
 
 DEFAULT_CURRENCY = "USD"
 

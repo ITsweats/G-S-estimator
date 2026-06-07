@@ -11,8 +11,8 @@ CurrencyCode = Literal["USD", "TTD", "CAD"]
 DEFAULT_CURRENCY = "USD"
 
 CACHED_METAL_PRICES_USD = {
-    "gold": 0.0,
-    "silver": 0.0
+    "gold": 3200.00,
+    "silver": 40.00,
 }
 
 load_dotenv()

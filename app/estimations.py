@@ -31,7 +31,7 @@ SILVER_PURITY_MAP = {
 }
 
 
-DEFAULT_PAYOUT_RATE = 0.90
+DEFAULT_PAYOUT_RATE = 0.93
 # **This markdown can later come from database settings, admin settings, or business rules.**
 
 

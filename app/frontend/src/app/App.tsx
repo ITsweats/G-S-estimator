@@ -6,32 +6,50 @@ export default function App() {
   const [metalType, setMetalType] = useState('gold');
   const [karat, setKarat] = useState('14');
   const [showResult, setShowResult] = useState(false);
+  const [estimateResult, setEstimateResult] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleCalculate = () => {
-    if (weight) {
-      setShowResult(true);
+
+
+const handleCalculate = async () => {
+  if (!weight) return;
+
+  setIsLoading(true);
+  setError('');
+  setShowResult(false);
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/estimate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        metal_type: metalType,
+        weight: Number(weight),
+        weight_unit: 'grams',
+        purity: metalType === 'gold' ? `${karat}k` : karat,
+        target_currency: 'USD',
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'Something went wrong.');
     }
-  };
 
-  const calculateValue = () => {
-    if (!weight) return 0;
+    setEstimateResult(data);
+    setShowResult(true);
+  } catch (err: any) {
+    setError(err.message);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-    const weightNum = parseFloat(weight);
-    const pricePerOz = metalType === 'gold' ? goldPrice : silverPrice;
-    const gramsPerOz = 31.1035;
 
-    // Purity percentage based on karat (for gold) or percentage (for silver)
-    let purityMultiplier = 1;
-    if (metalType === 'gold') {
-      purityMultiplier = parseInt(karat) / 24;
-    } else {
-      // Silver purity (925 = sterling, 999 = fine)
-      purityMultiplier = parseInt(karat) / 1000;
-    }
-
-    const value = (weightNum / gramsPerOz) * pricePerOz * purityMultiplier;
-    return value;
-  };
   // Mock data - in production, this would come from an API
   const goldPrice = 2385.50;
   const goldChange = +12.30;
@@ -247,12 +265,17 @@ export default function App() {
               {/* Calculate Button */}
               <button
                 onClick={handleCalculate}
-                disabled={!weight}
+                disabled={!weight || isLoading}
                 className={`w-full bg-gradient-to-br ${themeColors.accent} ${themeColors.accentHover} disabled:from-stone-700 disabled:to-stone-600 disabled:text-stone-400 disabled:cursor-not-allowed text-stone-900 font-semibold py-4 px-6 rounded-xl shadow-lg transition-all border-2 ${themeColors.accentBorder} disabled:border-stone-500 duration-500`}
               >
-                Calculate Value
-              </button>
-            </div>
+                {isLoading ? 'Calculating...' : 'Calculate Value'}
+              </button>        
+              {error && (
+                <p className="text-red-400 text-sm mt-3 text-center">
+                  {error}
+                </p>
+              )}    
+              </div>
 
             {/* Right side - How It Works */}
             <div>
@@ -308,14 +331,14 @@ export default function App() {
         </div>
 
         {/* Estimated Value Results */}
-        {showResult && weight && (
+        {showResult && estimateResult && (
           <div className={`bg-gradient-to-br ${themeColors.cardBg} border-2 ${themeColors.borderLight} rounded-xl p-8 mb-8 transition-all duration-500`}>
             <div className="grid md:grid-cols-3 gap-6">
               {/* Main Estimated Value */}
               <div className={`bg-gradient-to-br ${themeColors.resultBg} border-2 ${themeColors.resultBorder} rounded-xl p-6 shadow-xl transition-all duration-500`}>
                 <p className="text-sm text-stone-800 mb-2">Estimated Value</p>
                 <p className="text-4xl font-bold text-stone-900 mb-3">
-                  ${calculateValue().toFixed(2)}
+                  ${estimateResult.final_estimated_value.toFixed(2)}
                 </p>
                 <p className="text-xs text-stone-700">
                   Based on current live market pricing.
@@ -328,15 +351,15 @@ export default function App() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className={`${themeColors.textTertiary} text-sm transition-colors duration-500`}>Low:</span>
-                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(calculateValue() * 0.81).toFixed(0)}</span>
+                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.final_estimated_value * 0.81).toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className={`${themeColors.textTertiary} text-sm transition-colors duration-500`}>Average:</span>
-                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(calculateValue() * 0.89).toFixed(0)}</span>
+                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.final_estimated_value * 0.89).toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className={`${themeColors.textTertiary} text-sm transition-colors duration-500`}>High:</span>
-                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(calculateValue() * 0.97).toFixed(0)}</span>
+                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.final_estimated_value * 0.97).toFixed(0)}</span>
                   </div>
                 </div>
               </div>

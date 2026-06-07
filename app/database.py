@@ -39,7 +39,7 @@ def save_estimate(estimate_data: dict) -> dict:
     - **estimated_value_usd**
     - **target_currency**
     - **final_estimated_value**
-    - **created_at**
+    - **created_at what time**
     """
 
     supabase = get_supabase_client()
