@@ -33,9 +33,9 @@ def refresh_metal_prices():
     global CACHED_METAL_PRICES_USD
 
     response = requests.get(
-        METAL_API_URL,
+        "https://api.metalpriceapi.com/v1/latest",
         params={
-            "api_key": METAL_API_KEY,
+            "api_key": "ad5c3305da82158d5d700e515e39244f",
             "base": "USD",
             "currencies": "XAU,XAG"
         }

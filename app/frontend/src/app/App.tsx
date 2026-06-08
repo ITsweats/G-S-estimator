@@ -1,5 +1,5 @@
 import { Calculator as CalcIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function App() {
   const [weight, setWeight] = useState('');
@@ -36,6 +36,16 @@ const handleCalculate = async () => {
 
     const data = await response.json();
 
+    console.log("API RESPONSE:", data);
+
+if (!response.ok) {
+
+  throw new Error(data.detail);
+
+}
+
+
+
     if (!response.ok) {
       throw new Error(data.detail || 'Something went wrong.');
     }
@@ -50,14 +60,30 @@ const handleCalculate = async () => {
 };
 
 
-  // Mock data - in production, this would come from an API
-  const goldPrice = 2385.50;
+  const [goldPrice, setGoldPrice] = useState(0);
+  const [silverPrice, setSilverPrice] = useState(0);
+
+  // Mock data - in production, this would come from after we update all necessary info first.
   const goldChange = +12.30;
   const goldChangePercent = +0.52;
 
-  const silverPrice = 29.87;
   const silverChange = -0.15;
   const silverChangePercent = -0.50;
+
+
+  useEffect(() => {
+  const fetchPrices = async () => {
+    const response = await fetch('http://127.0.0.1:8000/prices');
+    const data = await response.json();
+
+    setGoldPrice(data.gold);
+    setSilverPrice(data.silver);
+  };
+
+  fetchPrices();
+}, []);
+
+
 
   const themeColors = metalType === 'gold'
     ? {
@@ -96,6 +122,8 @@ const handleCalculate = async () => {
         inputText: 'text-slate-900',
         inputPlaceholder: 'placeholder-slate-400',
       };
+
+
 
   return (
     <div className={`size-full ${themeColors.bg} p-8 transition-colors duration-500`}>
@@ -338,7 +366,7 @@ const handleCalculate = async () => {
               <div className={`bg-gradient-to-br ${themeColors.resultBg} border-2 ${themeColors.resultBorder} rounded-xl p-6 shadow-xl transition-all duration-500`}>
                 <p className="text-sm text-stone-800 mb-2">Estimated Value</p>
                 <p className="text-4xl font-bold text-stone-900 mb-3">
-                  ${estimateResult.final_estimated_value.toFixed(2)}
+                  ${estimateResult.estimated_value.toFixed(2)}
                 </p>
                 <p className="text-xs text-stone-700">
                   Based on current live market pricing.
@@ -351,15 +379,15 @@ const handleCalculate = async () => {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className={`${themeColors.textTertiary} text-sm transition-colors duration-500`}>Low:</span>
-                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.final_estimated_value * 0.81).toFixed(0)}</span>
+                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.estimated_value * 0.81).toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className={`${themeColors.textTertiary} text-sm transition-colors duration-500`}>Average:</span>
-                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.final_estimated_value * 0.89).toFixed(0)}</span>
+                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.estimated_value * 0.89).toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className={`${themeColors.textTertiary} text-sm transition-colors duration-500`}>High:</span>
-                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.final_estimated_value * 0.97).toFixed(0)}</span>
+                    <span className={`${themeColors.text} font-semibold transition-colors duration-500`}>${(estimateResult.estimated_value * 0.97).toFixed(0)}</span>
                   </div>
                 </div>
               </div>
@@ -426,3 +454,4 @@ const handleCalculate = async () => {
     </div>
   );
 }
+

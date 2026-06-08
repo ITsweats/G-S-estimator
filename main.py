@@ -44,8 +44,23 @@ def estimate(request: EstimateRequest):
             target_currency=request.target_currency,
             exchange_rates=CACHED_EXCHANGE_RATES,
         )
-
-        return result
+        return {
+            "estimated_value": result["final_estimated_value"],
+            "market_value": result["market_value_usd"],
+            "spot_price_per_ounce": result["spot_price_per_ounce_usd"],
+            "spot_price_per_gram": result["spot_price_per_gram_usd"],
+            "pure_metal_weight_grams": result["pure_metal_weight_grams"],
+            "currency": result["target_currency"],
+        }
 
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+
+@app.get("/prices")
+def get_prices():
+    return {
+        "gold": get_spot_price_per_ounce_usd("gold"),
+        "silver": get_spot_price_per_ounce_usd("silver"),
+        "currency": "USD",
+    }
