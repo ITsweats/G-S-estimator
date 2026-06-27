@@ -21,7 +21,7 @@ const handleCalculate = async () => {
   setShowResult(false);
 
   try {
-    const response = await fetch('http://127.0.0.1:8000/estimate', {
+    const response = await fetch('https://g-s-estimator-production.up.railway.app/estimate', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -73,7 +73,7 @@ if (!response.ok) {
 
   useEffect(() => {
   const fetchPrices = async () => {
-    const response = await fetch('http://127.0.0.1:8000/prices');
+    const response = await fetch('https://g-s-estimator-production.up.railway.app/prices');
     const data = await response.json();
 
     setGoldPrice(data.gold);
