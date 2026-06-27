@@ -9,6 +9,7 @@ export default function App() {
   const [estimateResult, setEstimateResult] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [lastUpdated, setLastUpdated] = useState('');
 
 
 
@@ -36,7 +37,6 @@ const handleCalculate = async () => {
 
     const data = await response.json();
 
-    console.log("API RESPONSE:", data);
 
 if (!response.ok) {
 
@@ -78,6 +78,7 @@ if (!response.ok) {
 
     setGoldPrice(data.gold);
     setSilverPrice(data.silver);
+    setLastUpdated(data.last_updated);
   };
 
   fetchPrices();
@@ -147,7 +148,7 @@ if (!response.ok) {
           </button>
         </div>
 
-        {/* Price Cards */}
+                {/* Price Cards */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {/* Gold Card */}
           <div className={`bg-gradient-to-br ${themeColors.cardBg} rounded-2xl p-6 shadow-xl border-2 ${themeColors.border} transition-all duration-500`}>
@@ -161,9 +162,25 @@ if (!response.ok) {
               </div>
             </div>
 
-            <div>
-              <div className={`text-3xl ${themeColors.text} transition-colors duration-500`}>${goldPrice.toFixed(2)}</div>
+            <div className={`text-3xl ${themeColors.text} transition-colors duration-500`}>
+              ${goldPrice.toFixed(2)}
             </div>
+
+            {lastUpdated && (
+              <p className={`text-xs ${themeColors.textSecondary} mt-3 transition-colors duration-500`}>
+                Updated{" "}
+                {new Date(lastUpdated).toLocaleDateString("en-US", {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}{" "}
+                at{" "}
+                {new Date(lastUpdated).toLocaleTimeString("en-US", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </p>
+            )}
           </div>
 
           {/* Silver Card */}
@@ -178,12 +195,27 @@ if (!response.ok) {
               </div>
             </div>
 
-            <div>
-              <div className={`text-3xl ${themeColors.text} transition-colors duration-500`}>${silverPrice.toFixed(2)}</div>
+            <div className={`text-3xl ${themeColors.text} transition-colors duration-500`}>
+              ${silverPrice.toFixed(2)}
             </div>
+
+            {lastUpdated && (
+              <p className={`text-xs ${themeColors.textSecondary} mt-3 transition-colors duration-500`}>
+                Updated{" "}
+                {new Date(lastUpdated).toLocaleDateString("en-US", {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}{" "}
+                at{" "}
+                {new Date(lastUpdated).toLocaleTimeString("en-US", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </p>
+            )}
           </div>
         </div>
-
         {/* Calculator Section */}
         <div className={`bg-gradient-to-br ${themeColors.cardBg} rounded-2xl p-8 shadow-xl border-2 ${themeColors.border} mb-8 transition-all duration-500`}>
           <div className="flex items-center gap-3 mb-6">
@@ -192,9 +224,14 @@ if (!response.ok) {
             </div>
             <div>
               <h2 className={`text-2xl ${themeColors.text} transition-colors duration-500`}>Value Calculator</h2>
-              <p className={`text-sm ${themeColors.textSecondary} transition-colors duration-500`}>Calculate the value of your precious metals</p>
-            </div>
-          </div>
+              <p className={`text-sm ${themeColors.textSecondary} transition-colors duration-500`}>
+                Calculate the value of your precious metals
+              </p>
+         <div>
+      </div>
+    </div> 
+        </div>
+    
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Left side - Inputs */}
@@ -356,7 +393,7 @@ if (!response.ok) {
               </div>
             </div>
           </div>
-        </div>
+          </div>
 
         {/* Estimated Value Results */}
         {showResult && estimateResult && (
@@ -453,5 +490,6 @@ if (!response.ok) {
       </div>
     </div>
   );
-}
+}  
+
 

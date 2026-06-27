@@ -1,6 +1,7 @@
 from typing import Literal
 import os
 import requests
+from datetime import datetime
 from dotenv import load_dotenv
 
 
@@ -15,6 +16,8 @@ CACHED_METAL_PRICES_USD = {
     "silver": 40.00,
 }
 
+LAST_UPDATED = None
+
 load_dotenv()
 
 METAL_API_URL = os.getenv(
@@ -23,19 +26,23 @@ METAL_API_URL = os.getenv(
 )
 
 METAL_API_KEY = os.getenv(
-    "METAL_API_KEY",
-    "ad5c3305da82158d5d700e515e39244f"
+    "METAL_API_KEY"
 )
+
+print("API KEY FOUND:", METAL_API_KEY)
 
 
 def refresh_metal_prices():
 
-    global CACHED_METAL_PRICES_USD
+    global CACHED_METAL_PRICES_USD, LAST_UPDATED
+
+
+    LAST_UPDATED = datetime.now()
 
     response = requests.get(
         "https://api.metalpriceapi.com/v1/latest",
         params={
-            "api_key": "ad5c3305da82158d5d700e515e39244f",
+            "api_key": METAL_API_KEY,
             "base": "USD",
             "currencies": "XAU,XAG"
         }
@@ -44,7 +51,7 @@ def refresh_metal_prices():
     data = response.json()
 
     if not data.get("success"):
-        raise ValueError("Metal price API request failed.")
+        raise ValueError(f"Metal price API request failed: {data}")
 
     rates = data["rates"]
 
@@ -52,6 +59,10 @@ def refresh_metal_prices():
         "gold": 1 / rates["XAU"],
         "silver": 1 / rates["XAG"]
     }
+
+    LAST_UPDATED = datetime.now()
+
+    return CACHED_METAL_PRICES_USD
 # **These exchange rates should eventually come from an exchange-rate API or Supabase cached table.**
 # **For now, these are placeholder values for testing only.**
 CACHED_EXCHANGE_RATES = {
@@ -98,20 +109,6 @@ def get_all_cached_prices() -> dict:
     }
 
 
-def refresh_metal_prices() -> dict:
-    """
-    This function will eventually refresh prices from an external metals API.
-
-    External info needed:
-    - **METALS_API_URL**
-    - **METALS_API_KEY**
-    - **API response field for gold price**
-    - **API response field for silver price**
-
-    For now, it returns cached placeholder prices.
-    """
-
-    return CACHED_METAL_PRICES_USD
 
 
 def refresh_exchange_rates() -> dict:

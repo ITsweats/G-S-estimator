@@ -1,12 +1,23 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-
+import app.prices as prices
 from app.estimations import calculate_estimate
-from app.prices import get_spot_price_per_ounce_usd, CACHED_EXCHANGE_RATES
+from app.prices import (get_spot_price_per_ounce_usd, 
+         refresh_metal_prices,
+         CACHED_EXCHANGE_RATES
+)        
 
 
 app = FastAPI(title="G&S Estimator API")
+
+app = FastAPI(title="G&S Estimator API")
+
+try:
+    refresh_metal_prices()
+    print("Metal prices loaded successfully.")
+except Exception as e:
+    print(f"Failed to load metal prices: {e}")
 
 app.add_middleware(
     CORSMiddleware,
@@ -63,4 +74,8 @@ def get_prices():
         "gold": get_spot_price_per_ounce_usd("gold"),
         "silver": get_spot_price_per_ounce_usd("silver"),
         "currency": "USD",
+
+        "last_updated": prices.LAST_UPDATED.isoformat() 
+        if prices.LAST_UPDATED else None,
+
     }
