@@ -19,15 +19,15 @@ try:
 except Exception as e:
     print(f"Failed to load metal prices: {e}")
 
-app.add_middleware(
+app.add_middleware (
     CORSMiddleware,
     allow_origins=["http://localhost:5173",
-                  "https://g-s-estimator.vercel.app/"
+                  "https://g-s-estimator.vercel.app",
                   "https://g-s-estimator-git-main-goldandsilvercalculator.vercel.app"
-                  ]
+                  ],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
 
 
