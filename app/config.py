@@ -15,9 +15,9 @@ APP_VERSION = "1.0.0"
 # Metals API Configuration
 # =========================
 
-METALS_API_URL = os.getenv("https://api.metalpriceapi.com/v1/latest")
+METALS_API_URL = os.getenv("METALS_API_URL", "https://api.metalpriceapi.com/v1/latest")
 
-METALS_API_KEY = os.getenv("ad5c3305da82158d5d700e515e39244f")
+METALS_API_KEY = os.getenv("METALS_API_KEY")
 
 
 # =========================
