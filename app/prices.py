@@ -1,8 +1,10 @@
 from typing import Literal
 import os
 import requests
-from datetime import datetime
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
+
+from app.config import PRICE_CACHE_DURATION_HOURS
 
 
 MetalType = Literal["gold", "silver"]
@@ -35,9 +37,6 @@ print("API KEY FOUND:", METAL_API_KEY)
 def refresh_metal_prices():
 
     global CACHED_METAL_PRICES_USD, LAST_UPDATED
-
-
-    LAST_UPDATED = datetime.now()
 
     response = requests.get(
         "https://api.metalpriceapi.com/v1/latest",
@@ -72,7 +71,26 @@ CACHED_EXCHANGE_RATES = {
 }
 
 
+def prices_are_stale() -> bool:
+    if LAST_UPDATED is None:
+        return True
+
+    return datetime.now() - LAST_UPDATED > timedelta(hours=PRICE_CACHE_DURATION_HOURS)
+
+
+def refresh_prices_if_stale() -> None:
+    if not prices_are_stale():
+        return
+
+    try:
+        refresh_metal_prices()
+    except Exception as error:
+        print(f"Failed to refresh metal prices, using cached values: {error}")
+
+
 def get_spot_price_per_ounce_usd(metal_type: MetalType) -> float:
+
+    refresh_prices_if_stale()
 
     normalized_metal = metal_type.lower().strip()
 
