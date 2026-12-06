@@ -1,0 +1,127 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: G&S Estimator Serverless Backend
+
+Resources:
+
+  MetalPriceCache:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: gs-estimator-price-cache
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: cache_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: cache_key
+          KeyType: HASH
+
+  EstimatorApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  EstimatorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: gs-estimator-backend
+      CodeUri: .lambda-build/
+      Handler: main.handler
+      Runtime: python3.11
+      Architectures:
+        - arm64
+      MemorySize: 256
+      Timeout: 30
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/GSEstimatorLambdaRole
+
+      Environment:
+        Variables:
+          DEFAULT_PAYOUT_RATE: '0.93'
+          DEFAULT_CURRENCY: USD
+          PRICE_CACHE_DURATION_HOURS: '24'
+          PRICE_CACHE_TABLE: !Ref MetalPriceCache
+
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref EstimatorApi
+            Path: /
+            Method: ANY
+
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref EstimatorApi
+            Path: /{proxy+}
+            Method: ANY
+
+  PriceRefreshFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: gs-estimator-price-refresh
+      CodeUri: .lambda-build/
+      Handler: price_refresh.handler
+      Runtime: python3.11
+      Architectures:
+        - arm64
+      MemorySize: 256
+      Timeout: 30
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/GSEstimatorPriceRefreshRole
+
+      Environment:
+        Variables:
+          PRICE_CACHE_TABLE: !Ref MetalPriceCache
+          METAL_API_KEY_PARAMETER: /gs-estimator/production/metal-api-key
+          METAL_API_URL: https://api.metalpriceapi.com/v1/latest
+          MONTHLY_API_LIMIT: '70'
+
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+        MaximumEventAgeInSeconds: 60
+
+  PriceRefreshSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: gs-estimator-price-refresh
+      GroupName: default
+      Description: Refresh gold and silver prices twice daily
+      ScheduleExpression: 'cron(0 8,16 * * ? *)'
+      ScheduleExpressionTimezone: America/Port_of_Spain
+      State: ENABLED
+
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+
+      Target:
+        Arn: !GetAtt PriceRefreshFunction.Arn
+        RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/GSEstimatorSchedulerRole
+        Input: '{"source":"scheduled-price-refresh"}'
+
+        RetryPolicy:
+          MaximumRetryAttempts: 0
+          MaximumEventAgeInSeconds: 60
+
+Outputs:
+
+  ApiUrl:
+    Description: G&S Estimator API Gateway URL
+    Value: !Sub https://${EstimatorApi}.execute-api.${AWS::Region}.amazonaws.com
+
+  PriceCacheTableName:
+    Description: DynamoDB metal price cache table
+    Value: !Ref MetalPriceCache
+
+  PriceRefreshFunctionName:
+    Description: Scheduled price refresh Lambda
+    Value: !Ref PriceRefreshFunction
+
+  PriceRefreshScheduleName:
+    Description: EventBridge price refresh schedule
+    Value: !Ref PriceRefreshSchedule

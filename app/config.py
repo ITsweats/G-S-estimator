@@ -1,81 +1,41 @@
 import os
 from dotenv import load_dotenv
 
+load_dotenv()
 
-
-# =========================
 # Application Settings
-# =========================
-
 APP_NAME = "G&S Estimator Backend"
 APP_VERSION = "1.0.0"
 
+# Metal API Configuration
+METAL_API_URL = os.getenv(
+    "METAL_API_URL",
+    "https://api.metalpriceapi.com/v1/latest"
+)
+METAL_API_KEY = os.getenv("METAL_API_KEY")
 
-# =========================
-# Metals API Configuration
-# =========================
-
-METALS_API_URL = os.getenv("METALS_API_URL", "https://api.metalpriceapi.com/v1/latest")
-
-METALS_API_KEY = os.getenv("METALS_API_KEY")
-
-
-# =========================
 # Exchange Rate API Configuration
-# =========================
-
-# **Replace with your actual exchange rate API URL**
 EXCHANGE_RATE_API_URL = os.getenv("EXCHANGE_RATE_API_URL")
-
-# **Replace with your actual exchange rate API key**
 EXCHANGE_RATE_API_KEY = os.getenv("EXCHANGE_RATE_API_KEY")
 
-
-# =========================
 # Supabase Configuration
-# =========================
-
-# **Replace with your Supabase project URL**
 SUPABASE_URL = os.getenv("SUPABASE_URL")
-
-# **Replace with your Supabase anon/service key**
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
-
-# =========================
 # Default Business Rules
-# =========================
+DEFAULT_PAYOUT_RATE = float(
+    os.getenv("DEFAULT_PAYOUT_RATE", "0.93")
+)
+DEFAULT_CURRENCY = os.getenv("DEFAULT_CURRENCY", "USD")
 
-DEFAULT_PAYOUT_RATE = 0.93
-
-DEFAULT_CURRENCY = "USD"
-
-
-# =========================
 # Cache Settings
-# =========================
+PRICE_CACHE_DURATION_HOURS = int(
+    os.getenv("PRICE_CACHE_DURATION_HOURS", "24")
+)
 
-# **This can later determine how often prices refresh from APIs**
-PRICE_CACHE_DURATION_HOURS = 24
-
-
-# =========================
 # Allowed Values
-# =========================
+SUPPORTED_METALS = ["gold", "silver"]
 
-SUPPORTED_METALS = [
-    "gold",
-    "silver"
-]
+SUPPORTED_WEIGHT_UNITS = ["grams", "ounces", "kilos"]
 
-SUPPORTED_WEIGHT_UNITS = [
-    "grams",
-    "ounces",
-    "kilos"
-]
-
-SUPPORTED_CURRENCIES = [
-    "USD",
-    "TTD",
-    "CAD"
-]
+SUPPORTED_CURRENCIES = ["USD", "TTD", "CAD"]
