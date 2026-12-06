@@ -1,6 +1,8 @@
 import { Calculator as CalcIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
 export default function App() {
   const [weight, setWeight] = useState('');
   const [metalType, setMetalType] = useState('gold');
@@ -21,7 +23,7 @@ const handleCalculate = async () => {
   setShowResult(false);
 
   try {
-    const response = await fetch('https://g-s-estimator-production.up.railway.app/estimate', {
+    const response = await fetch(`${API_BASE_URL}/estimate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -36,16 +38,7 @@ const handleCalculate = async () => {
     });
 
     const data = await response.json();
-
-
-if (!response.ok) {
-
-  throw new Error(data.detail);
-
-}
-
-
-
+    
     if (!response.ok) {
       throw new Error(data.detail || 'Something went wrong.');
     }
@@ -73,7 +66,7 @@ if (!response.ok) {
 
   useEffect(() => {
   const fetchPrices = async () => {
-    const response = await fetch('https://g-s-estimator-production.up.railway.app/prices');
+    const response = await fetch(`${API_BASE_URL}/prices`);
     const data = await response.json();
 
     setGoldPrice(data.gold);
@@ -227,10 +220,8 @@ if (!response.ok) {
               <p className={`text-sm ${themeColors.textSecondary} transition-colors duration-500`}>
                 Calculate the value of your precious metals
               </p>
-         <div>
-      </div>
-    </div> 
-        </div>
+              </div>
+            </div> 
     
 
           <div className="grid md:grid-cols-2 gap-8">
