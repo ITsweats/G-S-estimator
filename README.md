@@ -6,7 +6,7 @@ G&S Estimator was created to give jewelers, prospective sellers, and anyone inte
 
 > **Live application:** [Open G&S Estimator](https://main.d3ung2sz7etr7o.amplifyapp.com/)
 
-**Source code:** https://main.d3ung2sz7etr7o.amplifyapp.com/
+**Source code:** https://github.com/ITsweats/G-S-estimator
 
 ## Project Overview
 
